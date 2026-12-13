@@ -102,3 +102,5 @@ public class StandardWinningStrategy
         return count;
     }
 }
+
+// can do in O(1) by maintaining counters for each row, column, and diagonal and can simply check if the value of that row/column/diagonal is equal to size X can be 1 and O can be -1.
