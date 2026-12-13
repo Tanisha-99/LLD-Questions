@@ -1,19 +1,7 @@
 package models;
 
-public class Position {
-    private int row;
-    private int column;
+public record Position(int row, int column) {
 
-    public Position(int row, int column) {
-        this.row = row;
-        this.column = column;
-    }
-
-    public int getRow() {
-        return row;
-    }
-
-    public int getColumn() {
-        return column;
-    }
 }
+
+//record because it makes the fields immutable

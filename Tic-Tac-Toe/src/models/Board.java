@@ -1,97 +1,90 @@
 package models;
 
-import states.GameContext;
 
 public class Board {
-    private final int rows;
-    private final int columns;
 
-    private Symbol[][] grid;
+    private final Symbol[][] grid;
 
-    public Board(int rows, int columns) {
-        this.rows = rows;
-        this.columns = columns;
+    private final int size;
+    private int filledCells;
 
-        grid = new Symbol[rows][columns];
+    public Board(int size) {
+        if (size < 1) {
+            throw new IllegalArgumentException(
+                    "Board size must be positive"
+            );
+        }
 
-        for(int row = 0; row < rows; row++) {
-            for(int column = 0; column < columns; column++) {
+        this.size = size;
+        this.grid = new Symbol[size][size];
+        this.filledCells = 0;
+
+        for(int row = 0; row < size; row++) {
+            for(int column = 0; column < size; column++) {
                 grid[row][column] = Symbol.EMPTY;
             }
         }
     }
 
-    public boolean isValidMove(Position position) {
-        int row = position.getRow();
-        int column = position.getColumn();
+    public int getSize() {
+        return size;
+    }
 
-        return row >= 0 && row < rows && column >= 0 && column < columns && grid[row][column] == Symbol.EMPTY;
+    public Symbol getCell(Position position) {
+        validatePosition(position);
+
+        return grid[position.row()][position.column()];
+    }
+
+    private void validatePosition(Position position) {
+        if (position == null
+                || position.row() < 0
+                || position.row() >= size
+                || position.column() < 0
+                || position.column() >= size) {
+            throw new IllegalArgumentException("Invalid position");
+        }
+    }
+
+
+    public boolean isValidMove(Position position) {
+        if (position == null) {
+            return false;
+        }
+
+        int row = position.row();
+        int column = position.column();
+
+        return row >= 0 && row < size && column >= 0 && column < size && grid[row][column] == Symbol.EMPTY;
     }
 
     public void makeMove(Position position, Symbol symbol) {
-        int row = position.getRow();
-        int column = position.getColumn();
+        if (symbol == null || symbol == Symbol.EMPTY) {
+            throw new IllegalArgumentException(
+                    "Invalid player symbol"
+            );
+        }
+
+        if (!isValidMove(position)) {
+            throw new IllegalArgumentException(
+                    "Invalid move: " + position
+            );
+        }
+
+        int row = position.row();
+        int column = position.column();
 
         grid[row][column] = symbol;
+        filledCells++;
     }
 
-    public void checkGameState(GameContext gameContext) {
-        for(int row = 0; row < rows; row++) {
-            if(grid[row][0] != Symbol.EMPTY && isWinningLine(grid[row]))
-            {
-                gameContext.next(true);
-                return;
-            }
-        }
-
-        for(int column = 0; column < columns; column++) {
-            Symbol[] columnLine = new Symbol[rows];
-            for(int row = 0; row < rows; row++) {
-                columnLine[row] = grid[row][column];
-            }
-
-            if(columnLine[0] != Symbol.EMPTY && isWinningLine(columnLine)) {
-                gameContext.next(true);
-                return;
-            }
-        }
-
-        Symbol[] diagonalLine1 = new Symbol[Math.min(rows, columns)];
-        Symbol[] diagonalLine2 = new Symbol[Math.min(rows, columns)];
-
-        for(int i = 0; i < Math.min(rows, columns); i++) {
-            diagonalLine1[i] = grid[i][i];
-            diagonalLine2[i] = grid[i][columns - 1 - i];
-        }
-
-        if(diagonalLine1[0] != Symbol.EMPTY && isWinningLine(diagonalLine1)) {
-            gameContext.next(true);
-            return;
-        }
-
-        if(diagonalLine2[0] != Symbol.EMPTY && isWinningLine(diagonalLine2)) {
-            gameContext.next(true);
-            return;
-        }
-
-        //Additional logic to handle a draw or continue in progress can be added/
-    }
-
-    private boolean isWinningLine(Symbol[] line) {
-        Symbol first = line[0];
-
-        for(Symbol symbol : line) {
-            if(symbol != first) {
-                return false;
-            }
-        }
-
-        return true;
+    public boolean isFull() {
+        return filledCells == size * size;
     }
 
     public void printBoard() {
-        for(int row = 0; row < rows; row++) {
-            for(int column = 0; column < columns; column++) {
+        for(int row = 0; row < size; row++) {
+            for(int column = 0; column < size; column++) {
                 System.out.print(grid[row][column] + " ");
             }
 

@@ -1,18 +1,56 @@
+import models.Player;
+import models.Symbol;
+
 import strategies.HumanPlayerStrategy;
 import strategies.PlayerStrategy;
+import strategies.StandardWinningStrategy;
+import strategies.WinningStrategy;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.util.Scanner;
+
 public class Main {
+
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome to the Tic-Tac-Toe game!");
 
-        PlayerStrategy playerStrategyX = new HumanPlayerStrategy("PlayerX");
-        PlayerStrategy playerStrategyO = new HumanPlayerStrategy("PlayerO");
+        Scanner scanner = new Scanner(System.in);
 
-        TicTacToeGame game = new TicTacToeGame(playerStrategyX, playerStrategyO, 3, 3);
+        // Player strategies
+        PlayerStrategy playerXStrategy =
+                new HumanPlayerStrategy("Player X", scanner);
+
+        PlayerStrategy playerOStrategy =
+                new HumanPlayerStrategy("Player O", scanner);
+
+        // Alternatively, use an AI player:
+        // PlayerStrategy playerOStrategy =
+        //         new RandomPlayerStrategy();
+
+        // Players
+        Player playerX = new Player(
+                "Tanisha",
+                Symbol.X,
+                playerXStrategy
+        );
+
+        Player playerO = new Player(
+                "Computer",
+                Symbol.O,
+                playerOStrategy
+        );
+
+        // Winning strategy
+        WinningStrategy winningStrategy =
+                new StandardWinningStrategy();
+
+        // Create game
+        TicTacToeGame game = new TicTacToeGame(
+                playerX,
+                playerO,
+                3,
+                winningStrategy
+        );
+
+        // Start game
         game.play();
     }
 }

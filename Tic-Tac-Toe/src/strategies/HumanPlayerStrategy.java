@@ -7,12 +7,12 @@ import java.util.Scanner;
 
 public class HumanPlayerStrategy implements PlayerStrategy {
 
-    private Scanner scanner;
-    private String playerName;
+    private final Scanner scanner;
+    private final String playerName;
 
-    public HumanPlayerStrategy(String playerName) {
+    public HumanPlayerStrategy(String playerName, Scanner scanner) {
         this.playerName = playerName;
-        this.scanner = new Scanner(System.in);
+        this.scanner = scanner;
     }
 
     @Override
