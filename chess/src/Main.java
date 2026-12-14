@@ -1,10 +1,47 @@
+import entities.*;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome to chess game!");
+
+        Player white = new Player("Alice", Color.WHITE);
+        Player black = new Player("Bob", Color.BLACK);
+
+        ChessGame game = new ChessGame(white, black);
+
+        game.getBoard().printBoard();
+
+        // White Pawn: (6, 4) -> (4, 4)
+        Move whiteMove = new Move(
+                new Cell(new Position(6, 4)),
+                new Cell(new Position(4, 4))
+        );
+
+        game.makeMove(whiteMove);
+
+        System.out.println(
+                "Current player: " +
+                        game.getCurrentPlayer().getPlayerName()
+        );
+
+        game.getBoard().printBoard();
+
+        // Black Pawn: (1, 4) -> (3, 4)
+        Move blackMove = new Move(
+                new Cell(new Position(1, 4)),
+                new Cell(new Position(3, 4))
+        );
+
+        game.makeMove(blackMove);
+
+        System.out.println(
+                "Current player: " +
+                        game.getCurrentPlayer().getPlayerName()
+        );
+
+        game.getBoard().printBoard();
+
 
 
     }
@@ -45,10 +82,14 @@ public class Main {
  4. Board
  5. BoardGameInterface
  6. ChessGame
- 7. Move
+ 7. Move - source cell and destination cell
+ 8. Cell - a particular square
 
  Strategy pattern for player move - human or AI
  piece movement strategy
  singleton pattern for board - don't use because then we cannot run multiple chess games together
  factory pattern for piece creation
+
+
+ singleton pattern for scanner
  */

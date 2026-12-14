@@ -1,39 +1,92 @@
-import java.util.ArrayList;
-import java.util.Scanner;
+import entities.*;
+import validator.MoveValidator;
 
-public class ChessGame implements BoardGame{
+public class ChessGame {
 
-    private Board board;
-    private Player whitePlayer;
-    private Player blackPlayer;
-    private boolean isWhiteTurn;
-    private GameState gameState;
+    private final Board board;
+    private final Player whitePlayer;
+    private final Player blackPlayer;
 
-    //can maintain game log
-    private ArrayList<Move> gameLogs;
+    private Player currentPlayer;
 
-    public ChessGame(Board board, Player whitePlayer, Player blackPlayer) {
-        this.board = board;
+    private final MoveValidator moveValidator;
+
+    private GameStatus status;
+
+    public ChessGame(Player whitePlayer, Player blackPlayer) {
+
         this.whitePlayer = whitePlayer;
         this.blackPlayer = blackPlayer;
-        this.isWhiteTurn = true;
-        this.gameState = GameState.IN_PROGRESS;
-        this.gameLogs = new ArrayList<>();
+
+        this.board = new Board(true);
+        this.moveValidator = new MoveValidator();
+
+        this.currentPlayer = whitePlayer;
+        this.status = GameStatus.IN_PROGRESS;
     }
 
-    @Override
-    public void play() {
-        Scanner scanner = new Scanner(System.in);
+    public boolean makeMove(Move move) {
 
-        while(gameState == GameState.IN_PROGRESS) {
-            Player currentPlayer = isWhiteTurn ? whitePlayer : blackPlayer;
-            System.out.println("This is " + currentPlayer.getName() + "'s turn");
+        // 1. Game must be active.
+        if (status != GameStatus.IN_PROGRESS &&
+                status != GameStatus.CHECK) {
 
-            Move move = currentPlayer.makeMove(board);
-
-            board.makeMove(move, currentPlayer); // check status as well in this function itself
+            System.out.println("Game is already over.");
+            return false;
         }
 
-        System.out.println("Game Over with status as - " + gameState.toString());
+        // 2. Validate the requested move.
+        boolean valid = moveValidator.isLegalMove(
+                board,
+                move,
+                currentPlayer.getColor()
+        );
+
+        if (!valid) {
+            System.out.println("Invalid move. Try again.");
+            return false;
+        }
+
+        // 3. Execute the move.
+        board.movePiece(move);
+
+        // 4. Switch player.
+        switchTurn();
+
+        // 5. Check whether the next player's King is in check.
+        if (moveValidator.isKingInCheck(
+                board, currentPlayer.getColor())) {
+
+            status = GameStatus.CHECK;
+
+            System.out.println(
+                    currentPlayer.getPlayerName() + " is in CHECK!"
+            );
+
+        } else {
+            status = GameStatus.IN_PROGRESS;
+        }
+
+        return true;
+    }
+
+    private void switchTurn() {
+
+        currentPlayer =
+                currentPlayer.getColor() == Color.WHITE
+                        ? blackPlayer
+                        : whitePlayer;
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+
+    public Player getCurrentPlayer() {
+        return currentPlayer;
+    }
+
+    public GameStatus getStatus() {
+        return status;
     }
 }
