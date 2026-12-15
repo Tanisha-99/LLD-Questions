@@ -27,7 +27,26 @@ public class DispenseState implements VendingMachineState{
             System.out.println("No item selected");
             return;
         }
-        Item item = vendingMachineContext.getInventory().dispenseItem(code);
+        ItemShelf itemShelf =
+                vendingMachineContext.getInventory()
+                        .getItemShelf(code);
+
+        if (itemShelf == null) {
+            System.out.println("Invalid shelf code");
+            return;
+        }
+
+        if (itemShelf.isEmpty()) {
+            System.out.println("Item unavailable");
+            return;
+        }
+
+        Item item = itemShelf.dispenseItem();
+
+        if(item == null) {
+            return;
+        }
+
         System.out.println("Dispensed: " + item.getItemType());
         // compute and return change
         int balance = vendingMachineContext.getBalanceInCents();
@@ -46,7 +65,7 @@ public class DispenseState implements VendingMachineState{
     }
 
     @Override
-    public void cancelItem(VendingMachineContext vendingMachineContext) {
+    public void cancelTransaction(VendingMachineContext vendingMachineContext) {
         System.out.println("Cannot cancel while dispensing");
     }
 }
