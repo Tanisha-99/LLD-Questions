@@ -41,10 +41,13 @@ void main() {
             service.calculateCharges(trade("T2", TradeType.EQUITY_INTRADAY, TradeSide.SELL, Plan.PRO, monday)));
     print("Ultra, third trade (no first-N)",
             service.calculateCharges(trade("T3", TradeType.FNO, TradeSide.BUY, Plan.ULTRA, monday)));
-    print("Regular, Friday: day-wise + first-N",
+    print("Regular, Friday: day-wise only (first-N used up)",
             service.calculateCharges(trade("T4", TradeType.EQUITY_DELIVERY, TradeSide.BUY, Plan.REGULAR, friday)));
-    print("Regular, Christmas: festival beats day-wise, + first-N",
+    print("Regular, Christmas: festival beats day-wise",
             service.calculateCharges(trade("T5", TradeType.EQUITY_DELIVERY, TradeSide.BUY, Plan.REGULAR, christmas)));
+    print("New user on Christmas: festival + first-N",
+            service.calculateCharges(new Trade("T6", "user-2", TradeType.EQUITY_DELIVERY, TradeSide.BUY,
+                    amount("100000"), Plan.REGULAR, christmas)));
 }
 
 BigDecimal amount(String value) {

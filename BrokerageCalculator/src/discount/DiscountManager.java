@@ -6,8 +6,9 @@ import strategy.BrokerageCalculator;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static validation.Validations.fraction;
@@ -16,7 +17,7 @@ import static validation.Validations.noNulls;
 /**
  * Decides which discounts apply to a trade:
  * - at most one of festival / day-wise, festival first
- * - first-N trades of the day (per user) stacks on top of either
+ * - a user's first N trades (ever, not per day) stacks on top of either
  */
 public class DiscountManager {
     private final Map<LocalDate, BigDecimal> festivalDiscounts;
@@ -24,11 +25,8 @@ public class DiscountManager {
     private final int firstN;
     private final BigDecimal firstNDiscount;
 
-    // user + date -> (tradeId -> position of that trade in the day)
-    private final Map<UserDay, Map<String, Integer>> tradePositions = new ConcurrentHashMap<>();
-
-    private record UserDay(String userId, LocalDate date) {
-    }
+    // userId -> ids of that user's trades that took a first-N slot (never more than firstN)
+    private final Map<String, Set<String>> firstNTrades = new ConcurrentHashMap<>();
 
     public DiscountManager(Map<LocalDate, BigDecimal> festivalDiscounts,
                            Map<DayOfWeek, BigDecimal> dayWiseDiscounts,
@@ -54,23 +52,25 @@ public class DiscountManager {
             calculator = new DayWiseDiscount(calculator, dayWise);
         }
 
-        if (positionInDay(trade) <= firstN) {
+        if (claimFirstNSlot(trade)) {
             calculator = new FirstNTradeDiscount(calculator, firstNDiscount);
         }
         return calculator;
     }
 
-    // Recalculating the same tradeId returns the same position, so it never uses up another slot.
-    private int positionInDay(Trade trade) {
-        int[] position = new int[1];
-        tradePositions.compute(new UserDay(trade.userId(), trade.tradedDate()), (key, positions) -> {
-            if (positions == null) {
-                positions = new HashMap<>();
+    // Recalculating the same tradeId keeps its discount and never uses up another slot.
+    private boolean claimFirstNSlot(Trade trade) {
+        Set<String> claimed = firstNTrades.computeIfAbsent(trade.userId(), id -> new HashSet<>());
+        // Check and add must happen together, or two concurrent trades could both take the last slot.
+        synchronized (claimed) {
+            if (claimed.contains(trade.tradeId())) {
+                return true;
             }
-            int next = positions.size() + 1;
-            position[0] = positions.computeIfAbsent(trade.tradeId(), id -> next);
-            return positions;
-        });
-        return position[0];
+            if (claimed.size() >= firstN) {
+                return false;
+            }
+            claimed.add(trade.tradeId());
+            return true;
+        }
     }
 }
