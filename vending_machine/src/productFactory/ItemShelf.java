@@ -1,7 +1,7 @@
 package productFactory;
 
 public class ItemShelf {
-    private int code;
+    private final int code;
     private Item item;
     private int quantity;
 
@@ -27,32 +27,50 @@ public class ItemShelf {
     }
 
     public void addItem(Item item, int quantity) {
-        if(quantity <= 0) {
-            System.out.println("Quantity must be greater than 0");
-            return;
+        if(item == null || quantity <= 0) {
+            throw new IllegalArgumentException("Invalid item or quantity");
         }
 
-        if(isEmpty()) {
-            this.item = item;
-            this.quantity = quantity;
-            return;
+        if(!isEmpty() && item.getItemType() != this.item.getItemType()) {
+            throw new IllegalArgumentException("A different item already exists on this shelf");
         }
 
-        if(this.item.getItemType() == item.getItemType() ) {
-            this.quantity += quantity;
-            return;
-        }
-
-        System.out.println("Cannot place different item on shelf: " + this.getCode());
+        this.item = item;
+        this.quantity += quantity;
     }
 
     public Item dispenseItem() {
-        if(getIsSoldOut()) {
-            System.out.println("Item is already sold out");
+        if(isEmpty()) {
+            throw new IllegalStateException(
+                    "Shelf is empty"
+            );
         }
 
+        Item dispensedItem = item;
         quantity--;
-        return this.item;
+
+        if(quantity == 0) {
+            item = null;
+        }
+
+        return dispensedItem;
+    }
+
+    // Used when a dispensing failure requires rollback.
+    public void restoreItem(Item item) {
+        if(item == null) {
+            throw new IllegalArgumentException("Invalid item");
+        }
+
+        if (this.item != null &&
+                this.item.getItemType() != item.getItemType()) {
+            throw new IllegalStateException(
+                    "Cannot restore a different product"
+            );
+        }
+
+        this.item = item;
+        this.quantity++;
     }
 
     public int getQuantity() {

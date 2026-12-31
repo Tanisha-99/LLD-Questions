@@ -2,56 +2,89 @@ import managers.VendingMachine;
 import productFactory.Item;
 import productFactory.ItemType;
 import utitlityPackage.Coin;
+import utitlityPackage.DefaultDispensingMechanism;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
 
-        // -------- Initialize Vending Machine --------
-        VendingMachine machine = new VendingMachine(5); // 5 shelves
+        VendingMachine machine = new VendingMachine(
+                5,
+                new DefaultDispensingMechanism()
+        );
 
-        // -------- Admin: Load Items --------
-        System.out.println("\n--- Loading Inventory ---");
-        machine.addItemToShelf(101, new Item(ItemType.COKE, 120), 5);
-        machine.addItemToShelf(102, new Item(ItemType.PEPSI, 100), 4);
-        machine.addItemToShelf(103, new Item(ItemType.SODA, 80), 6);
+        // Load products
+        machine.restock(
+                101, new Item(ItemType.COKE, 120), 5
+        );
+
+        machine.restock(
+                102, new Item(ItemType.PEPSI, 100), 4
+        );
+
+        machine.restock(
+                103, new Item(ItemType.SODA, 80), 6
+        );
+
+        // Load coins for change
+        machine.loadCoins(Coin.FIFTY, 5);
+        machine.loadCoins(Coin.TWENTY, 10);
+        machine.loadCoins(Coin.TEN, 10);
+        machine.loadCoins(Coin.FIVE, 10);
+        machine.loadCoins(Coin.TWO, 10);
+        machine.loadCoins(Coin.ONE, 10);
 
         machine.showInventory();
 
+        // Test 1: Successful purchase
+        System.out.println("\n--- Test 1 ---");
 
-        System.out.println("\n======= Test Case 1: Successful Purchase =======");
-        machine.insertCoin(Coin.HUNDRED);
-        machine.insertCoin(Coin.TWENTY);
-        machine.insertCoin(Coin.TEN);
+        System.out.println(machine.insertCoin(Coin.HUNDRED));
+        System.out.println(machine.insertCoin(Coin.FIFTY));
+        System.out.println(machine.selectItem(101));
 
-        machine.selectItem(101);
-        machine.dispense();
+        System.out.println("State: " +
+                machine.getCurrentStateName());
 
-        machine.showInventory();
+        System.out.println(machine.dispense());
 
+        System.out.println("State: " +
+                machine.getCurrentStateName());
 
-        System.out.println("\n======= Test Case 2: Refund Flow =======");
+        // Test 2: Refund
+        System.out.println("\n--- Test 2 ---");
+
         machine.insertCoin(Coin.FIFTY);
         machine.insertCoin(Coin.FIFTY);
 
-        machine.selectItem(103); // user changes mind
-        machine.refund();
+        System.out.println(machine.selectItem(103));
+
+        System.out.println(machine.refund());
+
+        // Test 3: Insufficient balance
+        System.out.println("\n--- Test 3 ---");
+
+        machine.insertCoin(Coin.TEN);
+
+        System.out.println(machine.selectItem(102));
+
+        System.out.println(machine.refund());
+
+        // Test 4: Invalid shelf
+        System.out.println("\n--- Test 4 ---");
+
+        machine.insertCoin(Coin.HUNDRED);
+
+        System.out.println(machine.selectItem(999));
+
+        System.out.println(machine.refund());
+
+        // Test 5: Out of stock behavior
+        System.out.println("\n--- Test 5 ---");
 
         machine.showInventory();
-
-
-        System.out.println("\n======= Test Case 3: Insufficient Balance =======");
-        machine.insertCoin(Coin.TEN);
-        machine.selectItem(102); // price = 100
-        machine.dispense();      // should refuse
-        machine.refund();
-
-
-        System.out.println("\n======= Test Case 4: Invalid Shelf =======");
-        machine.insertCoin(Coin.HUNDRED);
-        machine.selectItem(999);  // invalid shelf
-        machine.refund();
+        machine.showCashInventory();
     }
 }
 

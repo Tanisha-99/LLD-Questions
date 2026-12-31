@@ -1,32 +1,20 @@
 package machineStatePackage;
 
 import utitlityPackage.Coin;
+import utitlityPackage.OperationResult;
 
-public class IdleState implements VendingMachineState{
-
-    @Override
-    public String getStateName() {
-        return "Idle";
-    }
+public class IdleState extends AbstractVendingMachineState{
 
     @Override
-    public void insertCoin(VendingMachineContext vendingMachineContext, Coin coin) {
-        vendingMachineContext.addCoin(coin);
-        vendingMachineContext.setState(new HasMoneyState());
-    }
+    public OperationResult insertCoin(
+            VendingMachineContext context, Coin coin) {
 
-    @Override
-    public void selectItem(VendingMachineContext vendingMachineContext, int shelfCode) {
-        System.out.println("Cannot select item in Idle state");
-    }
+        context.getTransaction().addCoin(coin);
 
-    @Override
-    public void dispenseItem(VendingMachineContext vendingMachineContext) {
-        System.out.println("Cannot dispense in Idle state");
-    }
+        context.setState(new HasMoneyState());
 
-    @Override
-    public void cancelItem(VendingMachineContext vendingMachineContext) {
-
+        return OperationResult.success(
+                "Coin inserted: " + coin.getValue()
+        );
     }
 }

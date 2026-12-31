@@ -3,49 +3,77 @@ package machineStatePackage;
 import productFactory.Item;
 import productFactory.ItemShelf;
 import utitlityPackage.Coin;
+import utitlityPackage.OperationResult;
 
-public class HasMoneyState implements VendingMachineState{
+public class HasMoneyState extends AbstractVendingMachineState{
 
     @Override
-    public String getStateName() {
-        return "HasMoney";
+    public OperationResult insertCoin(
+            VendingMachineContext context, Coin coin) {
+
+        context.getTransaction().addCoin(coin);
+
+        return OperationResult.success(
+                "Coin inserted. Balance: " +
+                        context.getTransaction().getTotalAmount()
+        );
     }
 
     @Override
-    public void insertCoin(VendingMachineContext vendingMachineContext, Coin coin) {
-        vendingMachineContext.addCoin(coin);
-    }
+    public OperationResult selectItem(
+            VendingMachineContext context, int shelfCode) {
 
-    @Override
-    public void selectItem(VendingMachineContext vendingMachineContext, int shelfCode) {
-        ItemShelf itemShelf = vendingMachineContext.getInventory().getItemShelf(shelfCode);
+        ItemShelf shelf;
 
-        if(itemShelf.isEmpty()) {
-            System.out.println("Selected shelf is empty");
-            return;
+        try {
+            shelf = context.getInventory()
+                    .getItemShelf(shelfCode);
+        } catch (IllegalArgumentException e) {
+            return OperationResult.failure(
+                    "Invalid shelf code"
+            );
         }
 
-        Item item = itemShelf.getItem();
-        int balance = vendingMachineContext.getBalanceInCents();
-
-        if(balance < item.getPrice()) {
-            System.out.println("Insufficient funds");
-            return;
+        if (shelf.isEmpty()) {
+            return OperationResult.failure(
+                    "Selected item is out of stock"
+            );
         }
 
-        vendingMachineContext.setSelectedShelf(shelfCode);
-        vendingMachineContext.setState(new DispenseState());
+        Item item = shelf.getItem();
+
+        int balance = context.getTransaction()
+                .getTotalAmount();
+
+        if (balance < item.getPrice()) {
+            return OperationResult.failure(
+                    "Insufficient balance. Required: " +
+                            item.getPrice() + ", available: " + balance
+            );
+        }
+
+        int change = balance - item.getPrice();
+
+        // Check whether exact change can be returned.
+        if (context.calculateChange(change) == null) {
+            return OperationResult.failure(
+                    "Machine does not have sufficient change"
+            );
+        }
+
+        context.getTransaction().selectShelf(shelfCode);
+
+        context.setState(new ItemSelectedState());
+
+        return OperationResult.success(
+                "Selected: " + item.getItemType()
+        );
     }
 
     @Override
-    public void dispenseItem(VendingMachineContext vendingMachineContext) {
-        System.out.println("Select an item before dispensing");
-    }
+    public OperationResult cancelTransaction(
+            VendingMachineContext context) {
 
-    @Override
-    public void cancelItem(VendingMachineContext vendingMachineContext) {
-        vendingMachineContext.refundCoins();
-        vendingMachineContext.resetTransaction();
-        vendingMachineContext.setState(new IdleState());
+        return context.refund();
     }
 }

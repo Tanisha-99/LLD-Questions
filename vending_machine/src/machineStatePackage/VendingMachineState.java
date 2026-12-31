@@ -1,16 +1,15 @@
 package machineStatePackage;
 
 import utitlityPackage.Coin;
+import utitlityPackage.OperationResult;
 
 public interface VendingMachineState {
 
-    String getStateName();
+    OperationResult insertCoin(VendingMachineContext vendingMachineContext, Coin coin);
 
-    void insertCoin(VendingMachineContext vendingMachineContext, Coin coin);
+    OperationResult selectItem(VendingMachineContext vendingMachineContext, int shelfCode);
 
-    void selectItem(VendingMachineContext vendingMachineContext, int shelfCode);
+    OperationResult dispenseItem(VendingMachineContext vendingMachineContext);
 
-    void dispenseItem(VendingMachineContext vendingMachineContext);
-
-    void cancelItem(VendingMachineContext vendingMachineContext);
+    OperationResult cancelTransaction(VendingMachineContext vendingMachineContext);
 }
